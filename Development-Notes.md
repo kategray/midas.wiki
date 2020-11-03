@@ -1,5 +1,7 @@
 ## Development Notes
-All information on this page was either a result of original development, or gathered from publicly available information.  I am not under NDA to NXP, please do not provide me any information covered under NDA between you and them.
+All information on this page was either a result of original development, or gathered from publicly available information.  It's entirely possible that the information on this page is wrong, possibly in subtle, bug-causing ways.
+
+I am not under NDA to NXP, please do not provide me any information covered under NDA between you and them.
 
 ### Card information
 
@@ -41,11 +43,26 @@ A<< (0028+2) (78ms) [00010203040506070809]FF020002598DD3961BFDA9603175391D9ACF 9
 ### Initialization Script
 This is a basic initialization script, adapted from sources found online.
 ```
-; Enter Pre-Personalization Mode.  This is the default transport key for the cards found on AliExpress and eBay.  Yours may differ.
+; Enter Pre-Personalization Mode.  This is the default transport key 
+for the cards found on AliExpress and eBay.  Yours may differ.
 00 A4 04 00 10 C238E449F725B1510EAA699550CABA16 [90 00]
 
 ; Reset card to default values
 00 F0 00 00 [90 00]
+
+; Set the warm historical byte length and bytes
+C0 D6 01 59 01 [0D] [90 00]
+C0 D6 01 5A 0D [00 12 55 53 55 4D 49 44 41 53 00 00 00] [90 00]
+
+; Set the warm protocol (T=1)
+C0 D6 01 47 01 [0F] [90 00]
+
+; Set the cold historical byte length and bytes
+C0 D6 01 36 01 [0D] [90 00]
+C0 D6 01 37 0D [00 12 55 53 55 4D 49 44 41 53 00 00 00] [90 00]
+
+; Set the cold protocol (T=1)
+C0 D6 01 24 01 [0F] [90 00]
 
 ; Set the secure channel keys
 C0 D6 03 05 10 404142434445464748494A4B4C4D4E4F
@@ -55,7 +72,7 @@ C0 D6 03 3D 10 404142434445464748494A4B4C4D4E4F
 ; Set the diversification key
 C0 D6 03 E7 0A [XX XX XX XX XX XX XX XX XX XX] [90 00]
 
-; End personalization
+; End pre-personalization
 ; 00 10 00 00
 
 ; Lock the card, permanently disabling access to pre-personalization
