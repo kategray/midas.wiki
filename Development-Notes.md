@@ -40,6 +40,36 @@ A<< (0028+2) (78ms) [00010203040506070809]FF020002598DD3961BFDA9603175391D9ACF 9
 [DEBUG] GPSession - Card challenge: 0002598DD3961BFD
 ```
 
+
+### CPLC DATA
+
+The CPLC data contains a lot of information about the card, including the IC fabricator, Operating System ID and Release Level, and Personalizer.
+
+On MIDAS cards, this information is replaced with depersonalized data.  The data is 42 bytes long, stored at C000F8. It can be read with `C0 B0 00 F8 2A`.  
+
+CPLC data can be set to depersonalized values that won't cause errors in GlobalPlatform Pro with the command in the initialization script below.  The resulting data looks like this:
+
+```shell
+CPLC: ICFabricator=FFFF
+      ICType=FFFF
+      OperatingSystemID=FFFF
+      OperatingSystemReleaseDate=0365 (2010-12-30)
+      OperatingSystemReleaseLevel=FFFF
+      ICFabricationDate=0365 (2010-12-30)
+      ICSerialNumber=FFFFFFFF
+      ICBatchIdentifier=FFFF
+      ICModuleFabricator=FFFF
+      ICModulePackagingDate=0365 (2010-12-30)
+      ICCManufacturer=FFFF
+      ICEmbeddingDate=0365 (2010-12-30)
+      ICPrePersonalizer=FFFF
+      ICPrePersonalizationEquipmentDate=0365 (2010-12-30)
+      ICPrePersonalizationEquipmentID=FFFFFFFF
+      ICPersonalizer=FFFF
+      ICPersonalizationDate=0365 (2010-12-30)
+      ICPersonalizationEquipmentID=FFFFFFFF
+```
+
 ### Initialization Script
 This is a basic initialization script, adapted from sources found online.
 ```
@@ -64,17 +94,20 @@ C0 D6 01 37 0D [00 12 55 53 55 4D 49 44 41 53 00 00 00] [90 00]
 ; Set the cold protocol (T=1)
 C0 D6 01 24 01 [0F] [90 00]
 
+; Obliterate the CPLC data
+C0 D6 00 F8 2A [FFFFFFFFFFFF0365FFFF0365FFFFFFFFFFFFFFFF0365FFFF0365FFFF0365FFFFFFFFFFFF0365FFFFFFFF] [90 00]
+
 ; Set the secure channel keys
-C0 D6 03 05 10 404142434445464748494A4B4C4D4E4F
-C0 D6 03 21 10 404142434445464748494A4B4C4D4E4F
-C0 D6 03 3D 10 404142434445464748494A4B4C4D4E4F
+C0 D6 03 05 10 404142434445464748494A4B4C4D4E4F [90 00]
+C0 D6 03 21 10 404142434445464748494A4B4C4D4E4F [90 00]
+C0 D6 03 3D 10 404142434445464748494A4B4C4D4E4F [90 00]
 
 ; Set the diversification key
 C0 D6 03 E7 0A [XX XX XX XX XX XX XX XX XX XX] [90 00]
 
 ; End pre-personalization
-; 00 10 00 00
+; 00 10 00 00 [90 00]
 
 ; Lock the card, permanently disabling access to pre-personalization
-; 00 00 00 00
+; 00 00 00 00 [90 00]
 ```
