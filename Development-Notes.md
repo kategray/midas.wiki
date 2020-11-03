@@ -70,6 +70,13 @@ CPLC: ICFabricator=FFFF
       ICPersonalizationEquipmentID=FFFFFFFF
 ```
 
+### Issuer Identification Number (IIN)
+The IIN is one of the tools available to uniquely recognize a card.  This will generally begin with the tag 42, and the length.  For example,
+for a IIN of "MIDAS", the data could be encoded as `42 05 4d 49 44 41 53`.
+
+We can write the IIN with the Put Data command sent to the GlobalPlatform applet:
+`80 DA 00 42 07 42 05 4d 49 44 41 53`.
+
 ### Initialization Script
 This is a basic initialization script, adapted from sources found online.
 ```
